@@ -1,0 +1,11 @@
+# Duplicate manual deploy snapshots (root already holds the full site)
+deploy_v*/
+
+# OS / editor / Python temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+*.tmp
+*.log

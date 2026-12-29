@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>領主喵喵 V4 — 配音旁白 & 配樂試聽頁</title>
+<style>
+  body { margin: 0; font-family: "Microsoft JhengHei", system-ui, sans-serif; background: #f6ebd4; color: #4a311e; padding: 20px; }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 24px; color: #6f3b0e; }
+  p.sub { margin: 0 0 18px; color: #7a5430; font-size: 14px; }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  button.btn { border: 2px solid #8a4b12; background: linear-gradient(180deg, #ffe28c, #f2a93b); color: #4a2608; font-weight: 900; padding: 9px 16px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+  button.btn.sec { background: #fff9eb; }
+  h2 { font-size: 18px; margin: 22px 0 10px; color: #7b4210; border-bottom: 2px solid #d9b884; padding-bottom: 4px; }
+  .card { background: #fffaf0; border: 2px solid #d2ad72; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .card.warn { border-color: #d97b2b; background: #fff3e4; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .title { font-weight: 900; font-size: 15px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #4b9b5f; color: #fff; font-weight: 700; }
+  .tag.bgm { background: #7a55b8; }
+  .tag.warn { background: #c96a22; }
+  .line { font-size: 13px; color: #6c4928; }
+  audio { width: 100%; height: 34px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>領主喵喵 V4 — 配音旁白 & 配樂試聽頁</h1>
+  <p class="sub">點擊各播放器即可試聽！已全部換成 <b>7 種不同角色聲線</b>（與 Speechma 同源 Microsoft Neural 語音），每隻新貓與旁白的台詞都已 100% 對齊遊戲技能！</p>
+  <div class="bar">
+    <button class="btn" id="playAll">連續播放全部 14 支新語音</button>
+    <button class="btn sec" id="stopAll">全部停止</button>
+    <a class="btn sec" style="text-decoration:none;" href="/">打開遊戲主頁</a>
+  </div>
+  <div id="root"></div>
+</div>
+<script>
+const SECTIONS = [
+  {
+    title: '一、新貓咪上場語音（6 隻・皆已對齊技能＋不同聲線）',
+    items: [
+      { id: 'tiramisu', name: '提拉米蘇貓 (tiramisu.mp3)', tag: '溫柔台灣女聲', line: 'HsiaoYu｜「提拉米蘇貓，咖啡奶油翻面擊退！」' },
+      { id: 'cheese',   name: '起司拉絲貓 (cheese.mp3)',   tag: '活潑卡通女聲', line: 'Xiaoyi｜「起司拉絲貓，把你們通通黏住減速！」' },
+      { id: 'pinball',  name: '彈珠糖貓 (pinball.mp3)',    tag: '可愛正太童聲', line: 'Yunxia｜「彈珠糖貓，糖球連續彈射囉！」' },
+      { id: 'carpet',   name: '可麗餅飛毯貓 (carpet.mp3)', tag: '清亮台灣女聲', line: 'HsiaoChen｜「可麗餅飛毯貓，飛毯擊退加護盾！」' },
+      { id: 'mirror',   name: '鏡面糖衣貓 (mirror.mp3)',   tag: '知性溫柔女聲', line: 'Xiaoxiao｜「鏡面糖衣貓，冰晶鏡光貫穿減速！」' },
+      { id: 'mortar',   name: '酥皮迫擊貓 (mortar.mp3)',   tag: '熱血重砲男聲', line: 'Yunjian｜「酥皮迫擊貓，重砲灼燒轟炸！」' },
+    ].map(x => ({ ...x, src: `/assets/audio/voice/${x.id}.mp3`, isVoice: true })),
+  },
+  {
+    title: '二、補齊／重錄的舊貓咪語音（8 隻・不同聲線）',
+    items: [
+      { id: 'pepper',  name: '辣椒貓 (pepper.mp3)',        tag: '剛重錄！', line: 'Xiaoyi｜「辣椒貓登場，把火焰通通引爆吧！」' },
+      { id: 'mushy',   name: '毒菇貓 (mushy.mp3)',         tag: '剛重錄！', line: 'Yunxia｜「毒菇貓報到，踩到蘑菇就中毒囉！」' },
+      { id: 'vacuum',  name: '吸塵器貓 (vacuum.mp3)',      tag: '剛重錄！', line: 'Yunxi｜「吸塵器貓啟動，把怪物通通吸成一團！」' },
+      { id: 'hypno',   name: '催眠貓 (hypno.mp3)',         tag: '剛重錄！', line: 'HsiaoYu｜「催眠貓來了，乖乖轉頭幫我打怪吧！」' },
+      { id: 'maestro', name: '指揮家貓 (maestro.mp3)',     tag: '剛重錄！', line: 'Yunjian｜「指揮家貓就位，全體安可再來一次！」' },
+      { id: 'archer',  name: '瑪芬弓手貓 (archer.mp3)',    tag: '活潑卡通女聲', line: 'Xiaoyi｜「瑪芬弓手，瞄準發射！」（已拿掉「瑪芬箭～咻」）' },
+      { id: 'dash',    name: '麵包刀突襲貓 (dash.mp3)',    tag: '陽光少年男聲', line: 'Yunxi｜「麵包刀突襲，讓我衝去切開牠們！」' },
+      { id: 'eagle',   name: '老鷹可麗餅貓 (eagle.mp3)',   tag: '熱血低沉男聲', line: 'Yunjian｜「老鷹俯衝，抓起來丟回去！」' },
+    ].map(x => ({ ...x, src: `/assets/audio/voice/${x.id}.mp3`, isVoice: true })),
+  },
+  {
+    title: '三、全新系統旁白（5 支・男聲播報＋女聲驚喜）',
+    items: [
+      { id: 'elite_warn', name: '菁英警示 (elite_warn.mp3)', tag: '沉穩播報男聲', line: 'Yunyang｜「小心，菁英大怪登場了！」（第 5 波播放）' },
+      { id: 'boss_warn',  name: '魔王警示 (boss_warn.mp3)',  tag: '熱血警告男聲', line: 'Yunjian｜「注意！強大的甜點魔王來襲！」（第 10 波播放）' },
+      { id: 'lose',       name: '戰敗旁白 (lose.mp3)',       tag: '沉穩旁白男聲', line: 'Yunyang｜「烤箱失守了，重整旗鼓再來一次吧！」' },
+      { id: 'event_pop',  name: '奇遇事件 (event_pop.mp3)',  tag: '溫暖女聲',     line: 'Xiaoxiao｜「烘焙坊發生特別事件囉！」' },
+      { id: 'recipe_hit', name: '隱藏配方 (recipe_hit.mp3)', tag: '活潑驚喜女聲', line: 'Xiaoyi｜「太棒了！觸發隱藏聯名食譜！」' },
+    ].map(x => ({ ...x, src: `/assets/audio/voice/${x.id}.mp3`, isVoice: true })),
+  },
+  {
+    title: '四、關卡與魔王戰配樂（BGM / 過關音效）',
+    items: [
+      { id: 'bgm_boss',  name: '魔王戰配樂 (bgm_boss.mp3)',      tag: '本次接上！', src: '/assets/audio/bgm_boss.mp3',  line: '第 10 波魔王戰自動切換（原本放在資料夾未使用，現已接入 musicScene）' },
+      { id: 'bgm_lobby', name: '大廳 / 地圖配樂 (bgm_lobby.mp3)', tag: 'BGM',        src: '/assets/audio/bgm_lobby.mp3', line: '進場、大廳、選關畫面使用' },
+      { id: 'bgm',       name: '第 1～2 章配樂 (bgm.mp3)',         tag: 'BGM',        src: '/assets/audio/bgm.mp3',       line: '甜點小鎮 / 搗蛋市集' },
+      { id: 'bgm_wind',  name: '第 3 章配樂 (bgm_wind.mp3)',       tag: 'BGM',        src: '/assets/audio/bgm_wind.mp3',  line: '疾風山谷' },
+      { id: 'bgm_night', name: '第 4～5 章配樂 (bgm_night.mp3)',   tag: 'BGM',        src: '/assets/audio/bgm_night.mp3', line: '永夜冰原 / 終焉盛宴' },
+      { id: 'jingle_win',  name: '勝利短曲 (jingle_win.mp3)',      tag: '短曲',       src: '/assets/audio/jingle_win.mp3',  line: '過關時播放' },
+      { id: 'jingle_lose', name: '戰敗短曲 (jingle_lose.mp3)',     tag: '短曲',       src: '/assets/audio/jingle_lose.mp3', line: '主堡陷落時播放' },
+    ],
+  }
+];
+
+const root = document.getElementById('root');
+const allAudios = [];
+const voiceAudios = [];
+
+for (const sec of SECTIONS) {
+  const h = document.createElement('h2');
+  h.textContent = sec.title;
+  root.appendChild(h);
+  for (const it of sec.items) {
+    const card = document.createElement('div');
+    card.className = 'card' + (it.warn ? ' warn' : '');
+    const top = document.createElement('div');
+    top.className = 'top';
+    const tagCls = it.warn ? 'tag warn' : (it.isVoice ? 'tag' : 'tag bgm');
+    top.innerHTML = `<span class="title">${it.name}</span><span class="${tagCls}">${it.tag}</span>`;
+    const ln = document.createElement('div');
+    ln.className = 'line';
+    ln.textContent = it.line;
+    const au = document.createElement('audio');
+    au.controls = true;
+    au.preload = 'none';
+    au.src = it.src;
+    au.addEventListener('play', () => { for (const o of allAudios) if (o !== au) o.pause(); });
+    allAudios.push(au);
+    if (it.isVoice) voiceAudios.push(au);
+    card.append(top, ln, au);
+    root.appendChild(card);
+  }
+}
+
+document.getElementById('stopAll').addEventListener('click', () => allAudios.forEach(a => { a.pause(); a.currentTime = 0; }));
+document.getElementById('playAll').addEventListener('click', () => {
+  allAudios.forEach(a => { a.pause(); a.currentTime = 0; });
+  let idx = 0;
+  const next = () => {
+    if (idx >= voiceAudios.length) return;
+    const a = voiceAudios[idx++];
+    a.onended = next;
+    a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    a.play().catch(() => {});
+  };
+  next();
+});
+</script>
+</body>
+</html>

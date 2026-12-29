@@ -1,0 +1,19 @@
+{
+  "name": "領主喵喵：烤箱保衛戰",
+  "short_name": "領主喵喵",
+  "description": "世界上最後一座烤箱在貓咪領地，餓瘋的甜點怪物要來偷吃！招募 42 隻貓咪合體升級，誰都不准偷吃！",
+  "lang": "zh-Hant",
+  "id": "/index.html",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b1d12",
+  "theme_color": "#2b1d12",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

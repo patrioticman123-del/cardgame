@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>領主喵喵：烤箱保衛戰</title>
+<meta name="theme-color" content="#2b1d12">
+<meta name="description" content="世界上最後一座烤箱在貓咪領地，餓瘋的甜點怪物要來偷吃！招募 48 隻貓咪合體升級，跟著貓領主守住烤箱。手機可安裝、離線也能玩。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="領主喵喵：烤箱保衛戰">
+<meta property="og:title" content="領主喵喵：烤箱保衛戰｜誰都不准偷吃！">
+<meta property="og:description" content="世界上最後一座烤箱在貓咪領地，餓瘋的甜點怪物要來偷吃！招募 48 隻貓咪合體升級，跟著貓領主守住烤箱。手機可安裝、離線也能玩。">
+<meta property="og:image" content="https://cardgame.pcman5566.workers.dev/icons/og-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="領主喵喵：烤箱保衛戰｜誰都不准偷吃！">
+<meta name="twitter:description" content="世界上最後一座烤箱在貓咪領地，餓瘋的甜點怪物要來偷吃！招募 48 隻貓咪合體升級，跟著貓領主守住烤箱。手機可安裝、離線也能玩。">
+<meta name="twitter:image" content="https://cardgame.pcman5566.workers.dev/icons/og-share.jpg">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="領主喵喵">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <div id="intro" class="hidden"></div>
+  <!-- 進場封面畫面 -->
+  <section id="splash">
+    <div class="splash-bg"></div>
+    <div class="splash-shade"></div>
+    <div class="motes"></div>
+    <div class="splash-top">
+      <div class="splash-badge">誰都不准偷吃！</div>
+      <h1 class="splash-title"><span data-t="領主喵喵">領主喵喵</span><em data-t="烤箱保衛戰">烤箱保衛戰</em></h1>
+    </div>
+    <div class="splash-bottom">
+      <div class="splash-meta">
+        <span id="splashStars" class="star-pill"><svg class="stz" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.600-10.500 9.600 3 14.200L24 35.200 11.500 42.400l3-14.200L4 18.600 18 17z" fill="#ffd021" stroke="#5a2d06" stroke-width="5.500" stroke-linejoin="round" paint-order="stroke"/><path d="M24 10l4 9 9 1-13 3z" fill="#fff3a8"/></svg> 0 顆星</span>
+        <button id="btnSplashShop" class="shop-mini"><img src="./assets/ui/ico_store.webp" alt="">商城</button>
+      </div>
+      <button id="btnSplashPlay" class="splash-btn"><img class="btn-ico" src="./assets/ui/castle.webp" alt=""> 進入城堡</button>
+      <div class="splash-scr"><button id="btnSplashFull" class="hidden"><svg class="svi" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><b>全螢幕玩</b></button><button id="btnSplashInstall"><svg class="svi" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4"/></svg><b>安裝到桌面</b></button><button id="btnSplashIntro"><svg class="svi" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><b>看故事</b></button></div>
+      <p class="splash-tip">48 隻貓咪・25 個關卡・24 位領主</p>
+    </div>
+  </section>
+
+  <!-- 第五人格式場景互動大廳（直接點書架、藥水瓶、領主、烤爐、茶杯） -->
+  <section id="lobby" class="hidden">
+    <div class="lobby-bg"></div>
+    <div class="lobby-shade"></div>
+    <header class="lobby-top">
+      <div class="lobby-res">
+        <span class="star-pill" id="lobbyStars"><svg class="stz" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.600-10.500 9.600 3 14.200L24 35.200 11.500 42.400l3-14.200L4 18.600 18 17z" fill="#ffd021" stroke="#5a2d06" stroke-width="5.500" stroke-linejoin="round" paint-order="stroke"/><path d="M24 10l4 9 9 1-13 3z" fill="#fff3a8"/></svg> 0</span>
+        <span class="star-pill dia-pill" id="lobbyDia"></span>
+        <span class="best-pill" id="lobbyBest">🏆 最高 —</span>
+      </div>
+      <div class="lobby-toggles">
+        <button id="btnLobbyFull" class="hbtn" aria-label="全螢幕"><img class="btn-ico" src="./assets/ui/ico_fullscreen.webp" alt=""></button>
+        <button id="btnLobbyInstall" class="hbtn" aria-label="安裝到桌面"><img class="btn-ico" src="./assets/ui/ico_install.webp" alt=""></button>
+        <button id="btnLobbyShare" class="hbtn" aria-label="分享遊戲"><img class="btn-ico" src="./assets/ui/ico_share.webp" alt=""></button>
+        <button id="btnLobbySet" class="hbtn" aria-label="設定"><img class="btn-ico" src="./assets/ui/skill_mech.webp" alt=""></button>
+      </div>
+    </header>
+    <div class="motes"></div>
+    <div class="lobby-scene">
+      <button id="btnLobbyKeeper" class="hotspot hs-keeper" aria-label="切換領主">
+        <img id="lobbyKeeperImg" class="lobby-keeper-img" src="./assets/keepers/keeper_boss.png" alt="">
+        <span class="keeper-plate"><b id="lobbyKeeperName">三花大領主</b><small id="lobbyKeeperSkill"></small><i>換領主</i></span>
+      </button>
+      <div class="lobby-side left">
+        <button id="btnLobbyCodex" class="lb-item" aria-label="貓咪圖鑑"><img src="./assets/ui/lobby_book.webp" alt=""><span>圖鑑</span></button>
+        <button id="btnLobbyShop" class="lb-item" aria-label="商城"><img src="./assets/ui/ico_store.webp" alt=""><span>商城</span></button>
+        <button id="btnLobbyBread" class="lb-item" aria-label="烘焙坊"><img src="./assets/ui/ico_bread.webp" alt=""><span>烘焙坊</span></button>
+        <button id="btnLobbySave" class="lb-item" aria-label="存檔與讀檔"><img src="./assets/ui/ico_book.webp" alt=""><span>存檔</span></button>
+        <button id="btnLobbyWheel" class="lb-item" aria-label="每日幸運轉盤"><img src="./assets/ui/spell_roulette.webp" alt=""><span>幸運轉盤</span></button>
+      </div>
+      <div class="lobby-side right">
+        <button id="btnLobbyStage" class="lb-item" aria-label="關卡地圖"><img src="./assets/ui/lobby_map.webp" alt=""><span id="lobbyStageTag">關卡地圖</span></button>
+        <button id="btnLobbyDaily" class="lb-item" aria-label="每日任務"><img src="./assets/ui/ico_quest.webp" alt=""><span>每日任務</span></button>
+        <button id="btnLobbyChal" class="lb-item" aria-label="每日挑戰"><img src="./assets/ui/ico_challenge.webp" alt=""><span>每日挑戰</span></button>
+        <button id="btnLobbyEndless" class="lb-item" aria-label="無盡模式"><img src="./assets/ui/ico_endless.webp" alt=""><span>無盡模式</span></button>
+      </div>
+    </div>
+    <div class="lobby-cta"><button id="btnLobbyPlay" class="splash-btn" aria-label="開始守塔"><img src="./assets/ui/lobby_oven.webp" alt=""><span class="play-lbl">開始守塔</span></button></div>
+  </section>
+
+  <!-- 憤怒鳥式道路選關地圖 -->
+  <section id="stageMap" class="hidden">
+    <div class="smap-bg"></div>
+    <div class="smap-shade"></div>
+    <div class="motes"></div>
+    <header class="smap-top">
+      <button id="btnStageMapBack" class="hbtn"><img class="btn-ico" src="./assets/ui/ico_home.webp" alt=""> 返回大廳</button>
+      <div class="smap-title">冒險地圖</div>
+      <span class="star-pill" id="smapStars"><svg class="stz" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.600-10.500 9.600 3 14.200L24 35.200 11.500 42.400l3-14.200L4 18.600 18 17z" fill="#ffd021" stroke="#5a2d06" stroke-width="5.500" stroke-linejoin="round" paint-order="stroke"/><path d="M24 10l4 9 9 1-13 3z" fill="#fff3a8"/></svg> 0/75</span>
+    </header>
+    <div class="smap-nodes" id="smapNodes"></div>
+    <div class="smap-hint" id="smapHint"></div>
+    <nav class="smap-chap" id="smapChap"></nav>
+  </section>
+
+  <!-- 上方戰場（地圖最大化） -->
+  <section id="battle">
+    <header id="hud">
+      <span class="chip stage" id="hStage">1/10</span>
+      <span class="chip hp" id="hHp"><img class="hico" src="./assets/ui/ico_shield.webp" alt="" onerror="this.style.display='none'"><span class="bar"><i id="hHpBar"></i><b id="hHpTxt">30/30</b></span></span>
+      <button id="btnSpeed" class="hbtn speed">1x</button>
+      <button id="btnMenu" class="hbtn menu" aria-label="選單"><img class="em-i" src="./assets/ui/em_menu.webp" alt=""></button>
+    </header>
+    <div id="boardWrap">
+      <canvas id="board"></canvas>
+      <div id="ovenBar">
+        <button id="kAvatar" aria-label="領主">❔</button>
+        <div class="oven" role="button" tabindex="0" aria-label="烤箱預熱說明"><span id="ovenIco">🔥</span><div class="heat"><i id="heatFill"></i><b id="heatTxt">烤箱預熱 0%</b></div></div>
+        <span id="mapName" role="button" tabindex="0"></span>
+        <button id="synBtn" class="top-ico-btn" aria-label="種族羈絆"><img src="./assets/ui/em_paw.webp" alt="種族"><em id="synBadge">0</em></button>
+        <button id="pocketBtn" class="top-ico-btn" aria-label="法術口袋"><img src="./assets/ui/spell_movebag.webp" alt="口袋"><em id="pkBadge">0</em></button>
+        <button id="dpsBtn" class="dps-btn top-ico-btn" aria-label="傷害統計"><img src="./assets/ui/em_note.webp" alt="統計"></button>
+      </div>
+      <div id="ovenDrop" class="top-drop hidden"></div>
+      <div id="mapDrop" class="top-drop hidden"></div>
+      <div id="synergies" class="top-drop hidden"></div>
+      <div id="pocketDrop" class="top-drop hidden"></div>
+      <div id="waveBanner" class="wave-banner hidden"></div>
+      <div id="skills"></div>
+      <div id="dpsDrawer" class="dps-drawer hidden"></div>
+      <button id="gateBtn" class="gate-btn hidden" aria-label="餅乾閘門">閘門</button>
+      <div id="info" class="hidden"></div>
+      <div id="boardStats"><span class="bs-lv" id="hLv">LV.1</span><span class="bs-gold" id="hGold"><img class="hico" src="./assets/ui/ico_coin.webp" alt="" onerror="this.style.display='none'"><b id="hGoldTxt">10</b></span></div>
+      <div id="ultCutin" class="hidden"><div class="ult-rays"></div><img class="ult-img" id="ultImg" src="" alt=""><div class="ult-lbl" id="ultLbl"></div></div>
+      <div id="sellZone"><i class="sz-awn"></i><span class="sz-cat"><img src="./assets/keepers/keeper_cashier.png" alt=""></span><span class="sz-t"><b id="sellName"></b><small id="sellHint">拖到櫃台賣掉</small></span><span class="sz-p"><img src="./assets/ui/ico_coin.webp" alt=""><b id="sellPrice">+1</b></span></div>
+      <div id="pocketZone" class="pocket-zone"><img src="./assets/ui/spell_movebag.webp" alt=""><b id="pkZoneTxt">拖進法術口袋</b><small id="pkZoneSub">戰鬥中點右側直接施放</small></div>
+    </div>
+  </section>
+
+  <!-- 下方廚房與緊湊方形卡牌堆 -->
+  <section id="tavern">
+    <div id="track"></div>
+    <div id="controls">
+      <button id="btnReroll" class="cbtn reroll" aria-label="重刷商店"></button>
+      <button id="btnUpgrade" class="cbtn upgrade" aria-label="升等廚房"></button>
+      <button id="btnFreeze" class="cbtn freeze" aria-label="凍結商店"></button>
+      <button id="btnStart" class="cbtn start" aria-label="開戰"></button>
+    </div>
+  </section>
+
+  <div id="ghost" class="hidden"><div class="gEmo"></div><div class="gTip"></div></div>
+  <div id="tut" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="modal" class="hidden"><div class="panel"></div></div>
+</div>
+<script src="./data.js"></script>
+<script src="./game.js"></script>
+<script>
+  (function () {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (local && !/[?&]sw=1/.test(location.search)) return;
+    var reg = function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); };
+    // 新版本 SW 接管後提示使用者重新整理（避免舊頁面配到新資源）
+    var hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtrl) { hadCtrl = true; return; }
+      window.dispatchEvent(new Event('td:sw-updated'));
+    });
+    // 第一次來：等遊戲圖片都載完才存離線版，不跟開場搶網速；之後照常檢查更新
+    if (navigator.serviceWorker.controller) window.addEventListener('load', reg);
+    else window.addEventListener('td:loaded', reg, { once: true });
+  })();
+</script>
+</body>
+</html>
