@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.wrangler
+node_modules
+wrangler.jsonc
+dev
+docs
+README.md
+start-local.bat
