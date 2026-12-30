@@ -1,12 +1,13 @@
 // 領主喵喵：烤箱保衛戰 Service Worker — Cache-First 離線快取
-const SHELL_CACHE = 'td-shell-v73';
+const SHELL_CACHE = 'td-shell-v74';
 const MEDIA_CACHE = 'td-media-v3';
-const CACHE = SHELL_CACHE;
-const CORE_ASSETS = [
+const ENTRY_ASSETS = [
   './',
   './style.css',
   './data.js',
   './game.js',
+];
+const CORE_ASSETS = [
   './manifest.json',
   './favicon.ico',
   './icons/favicon-32.png',
@@ -929,45 +930,55 @@ async function precacheQueue(cache, urls, concurrency = 6) {
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(SHELL_CACHE)
-      .then(c => precacheQueue(c, CORE_ASSETS, 4))
-      .then(() => self.skipWaiting())
+    caches.open(SHELL_CACHE).then(async cache => {
+      // 入口檔案必須一起下載成功，才讓新版進入等待狀態。
+      await cache.addAll(ENTRY_ASSETS.map(url => new Request(url, { cache: 'reload' })));
+      await precacheQueue(cache, CORE_ASSETS, 4);
+      // v73 沒有套用更新按鈕，首次升級沿用舊版的接管方式。
+      if (SHELL_CACHE === 'td-shell-v74' && await caches.has('td-shell-v73')) {
+        await self.skipWaiting();
+      }
+    })
   );
+});
+
+self.addEventListener('message', e => {
+  if (e.data === 'SKIP_WAITING') e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', e => {
   const keep = new Set([SHELL_CACHE, MEDIA_CACHE]);
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => !keep.has(k)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys
+        .filter(k => /^(td-(shell|media)|tavern-defense)-v\d+$/.test(k) && !keep.has(k))
+        .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin || /\.mp4$/.test(new URL(req.url).pathname)) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin || /\.mp4$/.test(url.pathname)) return;
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(res => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(SHELL_CACHE).then(c => c.put('./', copy)); }
-        return res;
-      }).catch(() => caches.match('./'))
-    );
+    const scope = new URL(self.registration.scope).pathname;
+    if (url.pathname !== scope && url.pathname !== scope + 'index.html') return;
+    e.respondWith(caches.open(SHELL_CACHE).then(async cache => (await cache.match('./')) || fetch(req)));
     return;
   }
-  const isMedia = /\/assets\//.test(new URL(req.url).pathname);
+  const isMedia = /\/assets\//.test(url.pathname);
   const bucket = isMedia ? MEDIA_CACHE : SHELL_CACHE;
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(bucket).then(c => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      });
-    })
-  );
+  e.respondWith((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+    const cache = isMedia ? await caches.open(bucket) : shell;
+    const hit = await shell.match(req, { ignoreSearch: true })
+      || (isMedia && await cache.match(req, { ignoreSearch: true }));
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok && res.type === 'basic') {
+      cache.put(req, res.clone()).catch(() => {});
+    }
+    return res;
+  })());
 });

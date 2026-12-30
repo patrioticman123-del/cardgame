@@ -161,22 +161,5 @@
 </div>
 <script src="./data.js"></script>
 <script src="./game.js"></script>
-<script>
-  (function () {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
-    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-    if (local && !/[?&]sw=1/.test(location.search)) return;
-    var reg = function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); };
-    // 新版本 SW 接管後提示使用者重新整理（避免舊頁面配到新資源）
-    var hadCtrl = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadCtrl) { hadCtrl = true; return; }
-      window.dispatchEvent(new Event('td:sw-updated'));
-    });
-    // 第一次來：等遊戲圖片都載完才存離線版，不跟開場搶網速；之後照常檢查更新
-    if (navigator.serviceWorker.controller) window.addEventListener('load', reg);
-    else window.addEventListener('td:loaded', reg, { once: true });
-  })();
-</script>
 </body>
 </html>
