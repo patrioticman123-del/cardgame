@@ -26,7 +26,11 @@ enemies：slime_red/blue/yellow/purple/green/brown、pudding(菁英)、cake_boss
 其他：assets/units/golddough.png（金色麵糰）、assets/enemies/smasher.png（拆塔怪）、freezer.png（凍結怪）、assets/ui/oven.png、sugar.png
 背景音樂：assets/audio/bgm.mp3（Gemini 生成，選單可開關）
 
-新增圖片時，記得把檔名加到 game.js 的 `SPRITE_FILES` 與 sw.js 的 `ASSETS`，並把 sw.js 的 CACHE 版本 +1。
+新增圖片時，記得把檔名加到 game.js 的 `SPRITE_FILES` 與 sw.js 的 `CORE_ASSETS`。
+
+## 遊戲版本與更新
+- 玩家可到「設定 → 版本與更新」查看目前版本、檢查新版，下載完成後按「立即更新」。
+- 每次發布請同步調高 `game.js` 的 `GAME_VERSION` 與 `sw.js` 的 `SHELL_CACHE` 編號，並將兩者與其他變更一起部署。更新會保留本機存檔。
 
 ## Cloudflare Pages 部署
 Framework preset: None、Build command: 留空、Build output directory: `/`

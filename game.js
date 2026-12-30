@@ -58,9 +58,6 @@ emoDOM(document.body);
 window.addEventListener('unhandledrejection', e => {
   if (e && e.reason && /AbortError|NotAllowedError/i.test(String(e.reason))) e.preventDefault();
 });
-window.addEventListener('td:sw-updated', () => {
-  if (typeof toast === 'function') toast('✨ 遊戲已更新至新版，重新整理即可套用');
-});
 // 畫布文字（飄字、橫幅、戰績圖）
 {
   const P = CanvasRenderingContext2D.prototype, fill = P.fillText, stroke = P.strokeText, meas = P.measureText;
@@ -5442,6 +5439,116 @@ const walletHTML = () => `<span class="star-pill">${STAR} ${META.stars}</span><s
 const lobbyOpen = () => { const l = $('#lobby'); return !!l && !l.classList.contains('hidden'); };
 function closePanel() { hideModal(); if (lobbyOpen()) { renderLobby(); paused = true; } }
 
+// ---------- 網頁版更新 ----------
+const GAME_VERSION = 'v74';
+const gameWorker = /^https?:$/.test(location.protocol) && navigator.serviceWorker;
+const localGame = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const updatesEnabled = !!gameWorker && (!localGame || new URLSearchParams(location.search).get('sw') === '1');
+let updateRegistration;
+let updateStatus = updatesEnabled ? '按下按鈕檢查新版。' : '請從支援離線功能的遊戲網址開啟。';
+let checkingUpdate = false;
+let applyingUpdate = false;
+let updateActivated = false;
+
+function paintGameUpdate() {
+  const button = $('#setUpdate');
+  if (!button) return;
+  const ready = updateActivated || !!updateRegistration?.waiting;
+  const downloading = !!updateRegistration?.installing;
+  button.textContent = ready ? '立即更新' : '檢查更新';
+  button.disabled = !updatesEnabled || checkingUpdate || applyingUpdate || (!ready && downloading);
+  $('#setUpdateStatus').textContent = applyingUpdate ? '正在套用新版…'
+    : ready ? '新版已下載，更新後會重新開啟遊戲。'
+    : downloading ? '正在下載離線資源…'
+    : updateStatus;
+}
+
+let updateRegistrationPromise;
+function registerGameWorker() {
+  if (!updateRegistrationPromise) {
+    updateRegistrationPromise = gameWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then(registration => {
+        updateRegistration = registration;
+        const watchInstall = () => {
+          const worker = registration.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'redundant' && !registration.waiting) {
+              updateStatus = '下載失敗，請確認網路後再試。';
+            } else if (worker.state === 'activated' && !updateActivated) {
+              updateStatus = '離線資源已就緒。';
+            }
+            paintGameUpdate();
+          });
+          paintGameUpdate();
+        };
+        registration.addEventListener('updatefound', watchInstall);
+        watchInstall();
+        paintGameUpdate();
+        return registration;
+      })
+      .catch(error => {
+        updateRegistrationPromise = undefined;
+        throw error;
+      });
+  }
+  return updateRegistrationPromise;
+}
+
+if (updatesEnabled) {
+  let hadController = !!gameWorker.controller;
+  gameWorker.addEventListener('controllerchange', () => {
+    if (applyingUpdate) {
+      location.reload();
+      return;
+    }
+    if (hadController) {
+      updateActivated = true;
+      toast('新版已就緒，請到設定套用更新。');
+    }
+    hadController = !!gameWorker.controller;
+    paintGameUpdate();
+  });
+  const startWorker = () => registerGameWorker().catch(() => {});
+  window.addEventListener(hadController ? 'load' : 'td:loaded', startWorker, { once: true });
+}
+
+async function handleGameUpdate() {
+  if (!updatesEnabled || checkingUpdate || applyingUpdate) return;
+  const waiting = updateRegistration?.waiting;
+  if (updateActivated || waiting) {
+    if (S.phase === 'wave') {
+      toast('請完成這一波戰鬥後再更新。');
+      return;
+    }
+    save();
+    flushMeta();
+    if (updateActivated) {
+      location.reload();
+      return;
+    }
+    applyingUpdate = true;
+    paintGameUpdate();
+    waiting.postMessage('SKIP_WAITING');
+    return;
+  }
+
+  checkingUpdate = true;
+  updateStatus = '正在檢查新版…';
+  paintGameUpdate();
+  try {
+    if (!navigator.onLine) throw new Error('Offline');
+    const registration = await registerGameWorker();
+    if (!registration.installing && !registration.waiting) await registration.update();
+    updateStatus = '目前已是最新版本。';
+  } catch {
+    updateStatus = '無法檢查更新，請確認網路後再試。';
+  } finally {
+    checkingUpdate = false;
+    paintGameUpdate();
+  }
+}
+
 // ---------- 設定：音量與重置進度 ----------
 let wiped = false;
 function showSettings(onBack) {
@@ -5457,12 +5564,16 @@ function showSettings(onBack) {
       <button class="set-tool" id="setSave"><img src="./assets/ui/ico_book.webp" alt=""><span>存檔</span></button>
       <button class="set-tool" id="setTut"><img src="./assets/ui/ico_pin.webp" alt=""><span>新手教學</span></button>
     </div>
+    <div class="set-sep">版本與更新</div>
+    <div class="set-reset"><div><b>目前版本 ${GAME_VERSION}</b><small id="setUpdateStatus" role="status"></small></div><button class="si-btn" id="setUpdate">檢查更新</button></div>
     <div class="set-sep">重置進度</div>
     <div class="set-reset"><div><b>重新開局</b><small>關卡從 1-1 重新開始，星星、鑽石、領主和造型都保留</small></div><button class="si-btn" id="setRun">重新開局</button></div>
     <div class="set-reset"><div><b>清除全部進度</b><small>星星、鑽石、領主、造型、圖鑑全部歸零</small></div><button class="si-btn danger" id="setAll">全部清除</button></div>
     <div class="row"><button class="big start hbtn" id="setX">返回</button></div>`, panel => {
     const back = () => { if (onBack) onBack(); else closePanel(); }; modalBack = back;
     panel.querySelector('#setX').addEventListener('click', back);
+    panel.querySelector('#setUpdate').addEventListener('click', handleGameUpdate);
+    paintGameUpdate();
     const paint = k => { const on = k === 'm' ? Music.on : Snd.on, r = panel.querySelector(`[data-row="${k}"]`); r.classList.toggle('mute', !on); r.querySelector('em').textContent = on ? Math.round(Vol[k] * 100) + '%' : '關閉'; r.querySelector('[data-mute]').textContent = on ? '關掉' : '打開'; };
     const turn = (k, on) => { if (k === 'm') setMusic(on); else { Snd.on = on; lsSet(SOUND_KEY, on ? '1' : '0'); if (on) ensureAudio(); else if (Snd.voice) Snd.voice.pause(); } };
     const keep = () => lsSet(VOL_KEY, JSON.stringify({ m: Vol.m, s: Vol.s }));
